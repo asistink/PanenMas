@@ -1,0 +1,66 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String      @id @default(uuid())
+  phoneNumber    String      @unique @map("phone_number")
+  password       String
+  role           String      @default("FARMER")   // FARMER, COLLECTOR, ADMIN
+  approvalStatus String      @default("PENDING")  // PENDING, APPROVED, REJECTED
+  
+  // Papan Biodata Identitas (Fase 5)
+  fullName       String?     @map("full_name")
+  address        String?
+  profilePicture String?     @map("profile_picture")
+  
+  farmLogs       FarmLog[]
+  landPlots      LandPlot[]  // Hubungan ke persil kepemilikan sawah/lahan petani
+  createdAt      DateTime    @default(now())
+
+  @@index([role])
+  @@index([approvalStatus])
+}
+
+model LandPlot {
+  id               String    @id @default(uuid())
+  plotName         String    @map("plot_name") // Misal: "Sawah Blok A Ciawi"
+  hectares         Float
+  approvalStatus   String    @default("PENDING") // Administrasi pertanahan wajib disetujui (APPROVED)
+  
+  user             User      @relation(fields: [userId], references: [id])
+  userId           String    @map("user_id")
+  
+  farmLogs         FarmLog[]
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model FarmLog {
+  id                String   @id @default(uuid())
+  cropHeightCm      Float    @map("crop_height_cm")
+  leafColor         String   @map("leaf_color")
+  rainfallIntensity String   @map("rainfall_intensity")
+  soilMoistureLevel String   @map("soil_moisture_level")
+  logDate           DateTime @default(now()) @map("log_date")
+  
+  user              User     @relation(fields: [userId], references: [id])
+  userId            String   @map("user_id")
+
+  landPlot          LandPlot? @relation(fields: [landPlotId], references: [id])
+  landPlotId        String?  @map("land_plot_id") // Optional u/ kompatibilitas sementara, wajib pada tahap bisnis.
+
+  createdAt         DateTime @default(now())
+  
+  @@index([userId])
+  @@index([logDate])
+  @@index([userId, logDate]) // Compound index mitigasi laju komputasi agregasi
+}

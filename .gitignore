@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment variables (berisi kredensial sensitif)
+.env
+.env.local
+.env.production
+
+# Database SQLite lokal
+*.db
+*.db-journal
+
+# Build output
+dist/
+build/
+
+# Log files
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Test coverage
+coverage/
+
+# Temporary files
+tmp/
+temp/
+
+# File test sementara
+test
