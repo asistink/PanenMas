@@ -4,8 +4,13 @@ import axios from 'axios';
  * @module AgriClient
  * @desc Kendaraan utama pertukaran HTTP yang secara otomatis menyusupkan panji `Bearer Token` ke mesin API Utama Node.
  */
+// Gerbang API bisa diarahkan lewat env `VITE_API_URL`.
+// - Kosong (default): pakai path relatif `/api/v1` — cocok saat backend di-proxy
+//   (Nginx Docker, atau Vite dev proxy). Browser hanya berbicara ke satu origin.
+// - Diisi URL publik: dipakai saat frontend berjalan terpisah dari backend
+//   (misal frontend di Vercel, backend di VPS/tunnel).
 const AgriClient = axios.create({
-  baseURL: 'http://localhost:3000/api/v1',
+  baseURL: `${import.meta.env.VITE_API_URL || ''}/api/v1`,
   timeout: 10000, // Putus arang jika 10 detik tak ada sinyal
 });
 
